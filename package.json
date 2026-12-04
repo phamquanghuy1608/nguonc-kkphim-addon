@@ -1,13 +1,16 @@
 {
-  "name": "nguonc-stremio-addon",
+  "name": "nguonc-kkphim-addon",
   "version": "1.0.0",
-  "description": "NguonC Stremio/Nuvio Addon for Vercel Serverless",
-  "main": "api/index.js",
+  "private": true,
+  "description": "Unified NguonC & KKPhim Stremio/Nuvio Addon (Next.js standalone)",
   "scripts": {
-    "start": "node api/index.js"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "node .next/standalone/server.js"
   },
   "dependencies": {
-    "cors": "^2.8.5",
-    "express": "^4.21.2"
+    "next": "^15.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }

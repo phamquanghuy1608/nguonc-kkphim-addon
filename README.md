@@ -1,45 +1,28 @@
-# NguonC Stremio & Nuvio Addon (Vercel Serverless)
+# NguonC/KKPhim Addon
 
-Addon Stremio / Nuvio cho nguồn phim [NguonC (phim.nguonc.com)](https://phim.nguonc.com), triển khai dạng Serverless Function trên Vercel giống như KKPhim (`kkphim-stremio-addon.vercel.app`).
+Unified Stremio & Nuvio addon combining **KKPhim** (`phimapi.com`) and **NguonC** (`phim.nguonc.com`) built with Next.js (`output: 'standalone'`).
 
----
+## Endpoints
 
-## 🚀 Tính năng
+- `GET /manifest.json` — Addon manifest (`NguonC/KKPhim`)
+- `GET /catalog/:type/:id.json` & `/catalog/:type/:id/:extra.json` — Catalog & search for KKPhim and NguonC
+- `GET /meta/:type/:id.json` — Movie/series metadata & episode list
+- `GET /stream/:type/:id.json` — Parallel stream lookup from both KKPhim and NguonC (including AES-GCM StreamC decrypt & HLS proxy)
+- `GET /proxy/hls.m3u8` & `/proxy/ts` — Optional HLS proxy for NguonC streams
 
-- **Catalogs**: Mới Cập Nhật, Phim Bộ, Phim Lẻ, Hoạt Hình, TV Shows.
-- **Search**: Tìm kiếm theo tên phim trực tiếp từ ô tìm kiếm của Stremio / Nuvio.
-- **IMDb / TMDB Mapping**: Tự động giải mã ID IMDb (`tt...`) và TMDB sang phim NguonC.
-- **Stream Giải Mã AES-GCM**: Tự động giải mã bootstrap của `embed.streamc.xyz` bằng Web Crypto AES-GCM (thuần Node.js 18+, không cần Chrome/Puppeteer).
-- **HLS Proxy & Direct**: Cung cấp 2 lựa chọn stream: qua proxy HLS (chống chặn Referer) và Direct Stream.
+## Optional Environment Variables
 
----
+- `TMDB_API_KEY` — Optional TMDB key for resolving `tt...` / `tmdb:...` titles (falls back to Cinemeta + KKPhim `/tmdb` endpoint if unset)
 
-## 📦 Cách Triển Khai Lên Vercel
-
-### Cách 1: Qua GitHub (Khuyên dùng)
-1. Đẩy thư mục này lên một repository GitHub cá nhân (ví dụ: `nguonc-stremio-addon`).
-2. Mở [Vercel Dashboard](https://vercel.com/dashboard) -> Chọn **Add New Project** -> Chọn repository vừa tạo.
-3. Giữ nguyên cấu hình mặc định (Framework Preset: **Other**) -> Nhấn **Deploy**.
-4. Sau khi deploy xong, bạn sẽ có URL dạng `https://nguonc-stremio-addon.vercel.app`.
-5. Link manifest để cài đặt vào Stremio/Nuvio:
-   ```
-   https://<tên-project-của-bạn>.vercel.app/manifest.json
-   ```
-
-### Cách 2: Qua Vercel CLI
-Nếu máy có cài đặt `vercel`:
-```bash
-cd nguonc-stremio-addon
-npx vercel
-```
-Làm theo hướng dẫn trên terminal để deploy trực tiếp.
-
----
-
-## 🛠️ Chạy Thử Ở Local (Tùy chọn)
+## Run Locally
 
 ```bash
 npm install
+npm run build
 npm start
 ```
-Mở trình duyệt truy cập: `http://localhost:7003` hoặc `http://localhost:7003/manifest.json`.
+
+## Deploy
+
+- **VibeGit:** `vgit deploy`
+- **Vercel / Node platforms:** Standard Next.js (`npm run build` + `npm start` or `.next/standalone/server.js`)
