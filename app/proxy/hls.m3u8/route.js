@@ -1,4 +1,5 @@
 import { UA, corsHeaders, getServerBase, optionsResponse } from '@/lib/common';
+import { h2FetchBuffer } from '@/lib/h2';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,18 +11,18 @@ export async function GET(request) {
   }
 
   try {
-    const upstreamRes = await fetch(playlistUrl, {
-      headers: { 'User-Agent': UA, Referer: ref },
+    const upstreamRes = await h2FetchBuffer(playlistUrl, {
+      headers: { 'User-Agent': UA, Referer: ref, Accept: '*/*' },
     });
 
     if (!upstreamRes.ok) {
-      return new Response(`Upstream Playlist Error: ${upstreamRes.statusText}`, {
-        status: upstreamRes.status,
+      return new Response(`Upstream Playlist Error: HTTP ${upstreamRes.status}`, {
+        status: upstreamRes.status || 502,
         headers: corsHeaders(),
       });
     }
 
-    const playlistText = await upstreamRes.text();
+    const playlistText = upstreamRes.body.toString('utf8');
     const serverBase = getServerBase(request);
 
     const rewritten = playlistText

@@ -1,4 +1,5 @@
 import { UA, corsHeaders, optionsResponse } from '@/lib/common';
+import { h2FetchStream } from '@/lib/h2';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,22 +11,22 @@ export async function GET(request) {
   }
 
   try {
-    const upstreamRes = await fetch(chunkUrl, {
-      headers: { 'User-Agent': UA, Referer: ref },
+    const upstreamRes = await h2FetchStream(chunkUrl, {
+      headers: { 'User-Agent': UA, Referer: ref, Accept: '*/*' },
     });
 
     if (!upstreamRes.ok) {
-      return new Response(`Upstream TS Chunk Error: ${upstreamRes.statusText}`, {
-        status: upstreamRes.status,
+      return new Response(`Upstream TS Chunk Error: HTTP ${upstreamRes.status}`, {
+        status: upstreamRes.status || 502,
         headers: corsHeaders(),
       });
     }
 
     const headers = corsHeaders({
-      'Content-Type': upstreamRes.headers.get('content-type') || 'video/mp2t',
+      'Content-Type': upstreamRes.headers['content-type'] || 'video/mp2t',
       'Cache-Control': 'public, max-age=86400, immutable',
     });
-    const contentLength = upstreamRes.headers.get('content-length');
+    const contentLength = upstreamRes.headers['content-length'];
     if (contentLength) headers['Content-Length'] = contentLength;
 
     return new Response(upstreamRes.body, { status: 200, headers });
